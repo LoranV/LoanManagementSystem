@@ -1,0 +1,344 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f8fafc;
+}
+
+.auth-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.auth-info {
+    /* A dark overlay keeps text readable over the landscape. */
+    background-image: linear-gradient(rgba(17, 34, 51, 0.84), rgba(17, 34, 51, 0.58)),
+                      url("img/Twilight Alpine Lake Panorama.png");
+    background-size: cover;
+    background-position: center;
+    background-color: #182a3b;
+    color: #ffffff;
+    width: 48%;
+    padding: 36px 48px 120px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.intro {
+    margin-top: 64px;
+}
+
+.intro h1 {
+    margin: 0 0 18px;
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -1px;
+}
+
+.intro p {
+    margin: 0;
+    color: #d3deea;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.features {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 42px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: rgba(132, 172, 213, 0.16);
+}
+
+.feature h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.feature p {
+    margin: 0;
+    color: #c8d5e3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.auth-form {
+    /* Both panels occupy the same grid cell, one above the other. */
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    flex: 1;
+    min-width: 0;
+    padding: 64px 40px;
+    background-color: #ffffff;
+    color: #142033;
+}
+
+.login-panel,
+.register-panel {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: 360px;
+    background-color: #ffffff;
+}
+
+.login-panel {
+    visibility: visible;
+}
+
+.register-panel {
+    visibility: hidden;
+    z-index: 1;
+}
+
+.register-fields {
+    margin-top: 30px;
+}
+
+.register-submit {
+    margin-top: 30px;
+}
+
+.auth-switch {
+    margin: 22px 0 0;
+    text-align: center;
+    color: #75869e;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.login-panel h2,
+.register-panel h2 {
+    margin: 0 0 10px;
+    font-size: 26px;
+    letter-spacing: -0.7px;
+}
+
+.auth-subtitle {
+    margin: 0;
+    color: #75869e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.error-message {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #f2cccc;
+    border-radius: 6px;
+    background-color: #fff3f3;
+    color: #b73535;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.login-fields {
+    margin-top: 34px;
+}
+
+.form-field + .form-field {
+    margin-top: 24px;
+}
+
+.form-field > label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3e5069;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid #dce4ee;
+    border-radius: 6px;
+    background-color: #fbfcfe;
+}
+
+.input-wrapper:focus-within {
+    border-color: #3286df;
+    box-shadow: 0 0 0 3px rgba(50, 134, 223, 0.12);
+}
+
+.input-icon,
+.password-toggle svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: #74869f;
+}
+
+.input-wrapper input {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #142033;
+    font: inherit;
+    font-size: 12px;
+}
+
+.input-wrapper input::placeholder {
+    color: #899bb3;
+}
+
+.password-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 30px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.remember-me input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #3286df;
+}
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #267bd4;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
+.auth-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: linear-gradient(180deg, #398fe9, #287bd4);
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(40, 123, 212, 0.15);
+}
+
+.primary-button:hover {
+    background: #2675c9;
+}
+
+.secondary-button {
+    background-color: #f0f4f8;
+    color: #26364c;
+}
+
+.secondary-button:hover {
+    background-color: #e5ecf4;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+    color: #7b8ba1;
+    font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #e8edf4;
+}
+
+.auth-form button:focus-visible,
+.remember-me input:focus-visible {
+    outline: 2px solid #267bd4;
+    outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+    .auth-layout {
+        flex-direction: column;
+    }
+
+    .auth-info {
+        width: 100%;
+        padding: 28px 24px 64px;
+    }
+
+    .intro {
+        margin-top: 40px;
+    }
+
+    .intro h1 {
+        font-size: 32px;
+    }
+
+    .desktop-break {
+        display: none;
+    }
+
+    .auth-form {
+        padding: 48px 24px;
+    }
+}

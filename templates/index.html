@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loan Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <main class="auth-layout">
+        <section class="auth-info" aria-labelledby="welcome-title">
+            <div class="brand">
+                <img src="{{ url_for('static', filename='img/book-user.svg') }}" alt="" width="24" height="24">
+                <span>LMS</span>
+            </div>
+
+            <div class="intro">
+                <h1 id="welcome-title">Loan<br>Management<br>System</h1>
+                <p>Manage loans, borrowers and payments<br class="desktop-break"> in one simple and secure platform.</p>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <img src="{{ url_for('static', filename='img/parentheses.svg') }}" alt="" width="22" height="22">
+                    </div>
+                    <div>
+                        <h2>Track Loans</h2>
+                        <p>Keep all loan records in one place</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <img src="{{ url_for('static', filename='img/book-user.svg') }}" alt="" width="22" height="22">
+                    </div>
+                    <div>
+                        <h2>Manage Borrowers</h2>
+                        <p>Add, update and monitor borrower information</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <img src="{{ url_for('static', filename='img/robot-arm.svg') }}" alt="" width="22" height="22">
+                    </div>
+                    <div>
+                        <h2>Stay Organized</h2>
+                        <p>View payments, statuses and reports easily</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-form" aria-label="Account access">
+            <div class="login-panel" id="login-panel" aria-labelledby="login-title">
+                <h2 id="login-title">Welcome back</h2>
+                <p class="auth-subtitle">Sign in to your account to continue</p>
+                {% if error %}
+                    <p class="error-message" role="alert">{{ error }}</p>
+                {% endif %}
+
+                <form class="login-fields" action="/login" method="POST">
+                    <div class="form-field">
+                        <label for="login-email">Email</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                                <path d="m4 7 8 6 8-6"/>
+                            </svg>
+                            <input id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="5" y="10" width="14" height="11" rx="2"/>
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                            </svg>
+                            <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+                            <button class="password-toggle" type="button" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-options">
+                        <label class="remember-me" for="remember-me">
+                            <input id="remember-me" name="remember" type="checkbox">
+                            Remember me
+                        </label>
+                        <button class="text-button" type="button">Forgot password?</button>
+                    </div>
+
+                    <button class="auth-button primary-button" type="submit">Sign in</button>
+                    <div class="auth-divider"><span>or</span></div>
+                    <button id="show-register" class="auth-button secondary-button" type="button">Create a new account</button>
+                </form>
+            </div>
+
+            <div class="register-panel" id="register-panel" aria-labelledby="register-title">
+                <h2 id="register-title">Create an account</h2>
+                <p class="auth-subtitle">Join and start managing loans today</p>
+                <form class="register-fields" action="/register" method="POST">
+                    <div class="form-field">
+                        <label for="register-name">Full name</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                            </svg>
+                            <input id="register-name" name="name" type="text" placeholder="John Doe" autocomplete="name">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="register-email">Email</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>
+                            </svg>
+                            <input id="register-email" name="email" type="email" placeholder="you@example.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="register-password">Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                            </svg>
+                            <input id="register-password" name="password" type="password" placeholder="Enter a strong password" autocomplete="new-password">
+                            <button class="password-toggle" type="button" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="register-confirm-password">Confirm password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                            </svg>
+                            <input id="register-confirm-password" name="confirm-password" type="password" placeholder="Confirm your password" autocomplete="new-password">
+                            <button class="password-toggle" type="button" aria-label="Show confirm password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="auth-button primary-button register-submit" type="submit">Create account</button>
+                    <p class="auth-switch">Already have an account? <button id="show-login" class="text-button" type="button">Sign in</button></p>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
