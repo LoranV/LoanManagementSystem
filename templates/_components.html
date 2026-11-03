@@ -1,0 +1,17 @@
+{% macro money(value) -%}£{{ "{:,.2f}".format(value | default(0, true)) }}{%- endmacro %}
+
+{% macro status_badge(value) -%}
+    {% set labels = {'1': 'Active', '2': 'Pending', '3': 'Repaid', '4': 'Overdue'} %}
+    {% set label = labels.get(value | string, value | default('Unknown', true)) %}
+    {% set css = label | string | lower %}
+    <span class="status-badge{% if css in ['active', 'pending', 'repaid', 'overdue'] %} {{ css }}{% endif %}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro statistic(label, value) -%}
+    <article class="stat-card"><div><p>{{ label }}</p><strong>{{ value }}</strong></div></article>
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+    {# Pass a server-generated token and validate it in each POST handler. #}
+    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is callable else csrf_token }}">{% endif %}
+{%- endmacro %}

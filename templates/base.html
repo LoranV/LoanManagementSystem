@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}LMS{% endblock %} | Loan Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <style>
+        .dashboard-nav-item { text-decoration: none; }
+        .page-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .page-button { display: inline-block; width: auto; text-decoration: none; text-align: center; }
+        .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+        .page-form { display: grid; gap: 20px; }
+        .page-field { display: grid; gap: 8px; font-size: 12px; color: #52667f; }
+        .page-field input, .page-field select, .page-field textarea { width: 100%; min-width: 0; padding: 13px; border: 1px solid #dce4ee; border-radius: 6px; background: #fbfcfe; color: #172438; font: inherit; }
+        .page-field textarea { min-height: 110px; resize: vertical; }
+        .page-field input:focus, .page-field select:focus, .page-field textarea:focus { outline: 2px solid #3286df; outline-offset: 2px; }
+        .page-muted { color: #7789a1; font-size: 13px; line-height: 1.7; }
+        .page-empty { padding: 44px 12px !important; text-align: center; color: #7789a1; }
+        .page-details { margin-bottom: 24px; }
+        .page-details > summary { cursor: pointer; list-style: none; width: fit-content; margin-left: auto; }
+        .page-details > summary::-webkit-details-marker { display: none; }
+        .page-details[open] > summary { margin-bottom: 20px; }
+        .page-form-actions { display: flex; justify-content: flex-end; }
+        .page-stats { margin-bottom: 24px; }
+        .page-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .page-profile .dashboard-avatar { width: 56px; height: 56px; font-size: 20px; }
+        .page-profile h2 { margin: 0 0 6px; font-size: 17px; }
+        .page-profile p { margin: 0; }
+        .page-summary { display: grid; gap: 0; margin: 0; }
+        .page-summary > div { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #edf1f6; }
+        .page-summary dt { color: #7789a1; font-size: 13px; }
+        .page-summary dd { margin: 0; font-size: 13px; }
+        @media (max-width: 800px) { .page-grid { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+</head>
+<body class="dashboard-page">
+    {# UI templates only. Backend must authenticate, enforce roles/ownership,
+       validate form inputs and CSRF tokens before processing any action.
+       is_admin must come from the authenticated user, never from form input.
+       Proposed URLs below need matching Flask routes. #}
+    {% set is_admin = is_admin | default(false) %}
+    {% set user_name = user_name | default('User', true) %}
+    {% set user_initials = user_initials | default(user_name[0] | upper, true) %}
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <div class="brand dashboard-brand">
+                <img src="{{ url_for('static', filename='img/book-user.svg') }}" alt="" width="25" height="25">
+                <span>LMS</span>
+            </div>
+            <nav class="dashboard-nav" aria-label="Main navigation">
+                {% set navigation = [('dashboard', '/dashboard', 'Dashboard'), ('loans', '/admin/loans' if is_admin else '/my-loans', 'All Loans' if is_admin else 'My Loans')] %}
+                {% if is_admin %}{% set navigation = navigation + [('borrowers', '/borrowers', 'Borrowers')] %}{% endif %}
+                {% set navigation = navigation + [('payments', '/payments', 'Payments' if is_admin else 'My Payments')] %}
+                {% if is_admin %}{% set navigation = navigation + [('reports', '/reports', 'Reports')] %}{% endif %}
+                {% set navigation = navigation + [('profile', '/profile', 'Profile')] %}
+                {% for key, href, label in navigation %}
+                <a class="dashboard-nav-item{% if active_page == key %} is-active{% endif %}" href="{{ href }}" aria-label="{{ label }}" {% if active_page == key %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h5"/></svg><span>{{ label }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+            <button aria-label="Log out" class="dashboard-nav-item dashboard-logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span>Log out</span></button>
+        </aside>
+        <div class="dashboard-workspace">
+            <header class="dashboard-topbar">
+                <div class="dashboard-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><label class="visually-hidden" for="dashboard-search">Search loans and borrowers</label><input id="dashboard-search" type="search" placeholder="Search loans, borrowers..."></div>
+                <div class="dashboard-account">
+                    <button class="dashboard-icon-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5ZM10 21h4"/></svg></button>
+                    <button class="dashboard-user" type="button" aria-label="{{ user_name }} account"><span class="dashboard-avatar">{{ user_initials }}</span><span>{{ user_name }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+                </div>
+            </header>
+            <main class="dashboard-content">
+                <div class="dashboard-heading">
+                    <div><h1>{{ self.title() }}</h1><p>{% block subtitle %}{% endblock %}</p></div>
+                    {% block heading_actions %}{% endblock %}
+                </div>
+                {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
+{% set is_admin = true %}
+{% set active_page = 'borrowers' %}
+{# borrowers: customer records excluding admins, with optional loan_count and outstanding aggregates. Admin-only route required. #}
+{% block title %}Borrowers{% endblock %}
+{% block subtitle %}View customer accounts and their loan information.{% endblock %}
+{% block content %}
+<section class="dashboard-card">
+    <div class="dashboard-card-heading"><h2>All Borrowers</h2><span class="page-muted">{{ borrowers | default([], true) | length }} records displayed</span></div>
+    <div class="dashboard-table-scroll"><table class="dashboard-table">
+        <caption class="visually-hidden">Customer accounts</caption>
+        <thead><tr><th scope="col">Customer ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Loans</th><th scope="col">Outstanding</th></tr></thead>
+        <tbody>{% for borrower in borrowers | default([], true) %}
+            <tr><td>#C{{ borrower.id }}</td><td>{{ borrower.name }}</td><td>{{ borrower.email }}</td><td>{{ borrower.loan_count | default(0, true) }}</td><td>{% if borrower.outstanding is defined and borrower.outstanding is not none %}{{ money(borrower.outstanding) }}{% else %}—{% endif %}</td></tr>
+        {% else %}<tr><td colspan="5" class="page-empty">No borrowers to display yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

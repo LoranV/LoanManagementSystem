@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
+{% set is_admin = true %}
+{% set active_page = 'loans' %}
+{# loans: list of loan objects/dictionaries, including borrower_name from JOIN. Admin-only route required. #}
+{% block title %}All Loans{% endblock %}
+{% block subtitle %}View loan records across all borrowers.{% endblock %}
+{% block content %}
+<section class="dashboard-card">
+    <div class="dashboard-card-heading"><h2>All Loans</h2><span class="page-muted">{{ loans | default([], true) | length }} records displayed</span></div>
+    <div class="dashboard-table-scroll"><table class="dashboard-table">
+        <caption class="visually-hidden">All customer loans</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Borrower</th><th scope="col">Amount</th><th scope="col">Interest</th><th scope="col">Period</th><th scope="col">Start Date</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for loan in loans | default([], true) %}
+            <tr><td>#L{{ loan.id }}</td><td>{{ loan.borrower_name | default('—', true) }}</td><td>{{ money(loan.loanAmount) }}</td><td>{{ loan.interest }}%</td><td>{{ loan.period }} months</td><td>{{ loan.startDate | default('—', true) }}</td><td>{{ status_badge(loan.status) }}</td></tr>
+        {% else %}<tr><td colspan="7" class="page-empty">No loans to display yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

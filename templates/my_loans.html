@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
+{% set active_page = 'loans' %}
+{# loans: ONLY authenticated customer loans, filtered by backend. Optional balance must be calculated by backend. Period displayed in months; confirm database unit. Application ownership/status/interest must be set by backend. #}
+{% block title %}My Loans{% endblock %}
+{% block subtitle %}Track your loans and apply for a new loan.{% endblock %}
+{% block content %}
+<details class="page-details">
+    <summary class="auth-button primary-button page-button">+ Apply for a loan</summary>
+    <section class="dashboard-card" aria-labelledby="apply-title">
+        <div class="dashboard-card-heading"><h2 id="apply-title">Apply for a loan</h2></div>
+        <p class="page-muted">Choose the amount and repayment period. Your application will be reviewed before approval.</p>
+        <form action="/loans/apply" method="POST" class="page-form">
+            {{ csrf_field() }}
+            <div class="page-grid">
+                <label class="page-field" for="loan-amount">Loan amount (£)<input id="loan-amount" name="loanAmount" type="number" min="0.01" step="0.01" placeholder="Enter an amount" required></label>
+                <label class="page-field" for="loan-period">Repayment period (months)<input id="loan-period" name="period" type="number" min="1" step="1" placeholder="Enter number of months" required></label>
+            </div>
+            <p class="page-muted">Interest and repayment terms will be confirmed during review.</p>
+            <div class="page-form-actions"><button class="auth-button primary-button page-button" type="submit">Submit application</button></div>
+        </form>
+    </section>
+</details>
+<section class="dashboard-card">
+    <div class="dashboard-card-heading"><h2>My Loans</h2></div>
+    <div class="dashboard-table-scroll"><table class="dashboard-table">
+        <caption class="visually-hidden">Loans belonging to your account</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Amount</th><th scope="col">Balance</th><th scope="col">Interest</th><th scope="col">Period</th><th scope="col">Start Date</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for loan in loans | default([], true) %}
+            <tr><td>#L{{ loan.id }}</td><td>{{ money(loan.loanAmount) }}</td><td>{% if loan.balance is defined and loan.balance is not none %}{{ money(loan.balance) }}{% else %}—{% endif %}</td><td>{{ loan.interest }}%</td><td>{{ loan.period }} months</td><td>{{ loan.startDate | default('—', true) }}</td><td>{{ status_badge(loan.status) }}</td></tr>
+        {% else %}<tr><td colspan="7" class="page-empty">You do not have any loans yet. Apply above to get started.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

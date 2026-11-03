@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
+{% set active_page = 'profile' %}
+{# profile: authenticated Customer/User with name and email. Never supply password/hash to this template. Backend identifies account from session; role is display only. #}
+{% block title %}Profile{% endblock %}
+{% block subtitle %}View and update your personal account information.{% endblock %}
+{% block content %}
+{% set profile = profile | default({}, true) %}
+<div class="page-grid">
+    <section class="dashboard-card">
+        <div class="dashboard-card-heading"><h2>Personal Information</h2></div>
+        <div class="page-profile"><span class="dashboard-avatar">{{ user_initials }}</span><div><h2>{{ profile.name | default(user_name, true) }}</h2><p class="page-muted">{{ profile.email | default('', true) }}</p></div></div>
+        <form action="/profile" method="POST" class="page-form">
+            {{ csrf_field() }}
+            <label class="page-field" for="profile-name">Full name<input id="profile-name" name="name" type="text" autocomplete="name" value="{{ profile.name | default('', true) }}" required></label>
+            <label class="page-field" for="profile-email">Email<input id="profile-email" name="email" type="email" autocomplete="email" value="{{ profile.email | default('', true) }}" required></label>
+            <div class="page-form-actions"><button class="auth-button primary-button page-button" type="submit">Save changes</button></div>
+        </form>
+    </section>
+    <section class="dashboard-card">
+        <div class="dashboard-card-heading"><h2>Account Settings</h2></div>
+        <dl class="page-summary"><div><dt>Account role</dt><dd>{{ 'Admin' if is_admin else 'Customer' }}</dd></div></dl>
+        <details class="page-details" style="margin-top: 24px;">
+            <summary class="auth-button secondary-button page-button">Change password</summary>
+            <form action="/profile/password" method="POST" class="page-form">
+                {{ csrf_field() }}
+                <label class="page-field" for="current-password">Current password<input id="current-password" name="current_password" type="password" autocomplete="current-password" required></label>
+                <label class="page-field" for="new-password">New password<input id="new-password" name="new_password" type="password" autocomplete="new-password" required></label>
+                <label class="page-field" for="confirm-new-password">Confirm new password<input id="confirm-new-password" name="confirm_password" type="password" autocomplete="new-password" required></label>
+                <button class="auth-button primary-button" type="submit">Update password</button>
+            </form>
+        </details>
+    </section>
+</div>
+{% endblock %}

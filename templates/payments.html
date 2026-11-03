@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
+{% set active_page = 'payments' %}
+{# payments: Transaction records; payable_loans: eligible loans owned by authenticated customer. Admin gets all payments; customer gets only own. Backend validates ownership and repayment amounts. is_admin from session/database. #}
+{% block title %}Payments{% endblock %}
+{% block subtitle %}Review payment history and loan repayments.{% endblock %}
+{% block content %}
+{% if not is_admin %}
+<details class="page-details">
+    <summary class="auth-button primary-button page-button">+ Make a payment</summary>
+    <section class="dashboard-card">
+        <div class="dashboard-card-heading"><h2>Make a payment</h2></div>
+        <form action="/payments" method="POST" class="page-form">
+            {{ csrf_field() }}
+            <div class="page-grid">
+                <label class="page-field" for="payment-loan">Loan
+                    <select id="payment-loan" name="loanId" required>
+                        <option value="">Select your loan</option>
+                        {% for loan in payable_loans | default([], true) %}<option value="{{ loan.id }}">#L{{ loan.id }} — {{ money(loan.loanAmount) }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label class="page-field" for="payment-amount">Payment amount (£)<input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="Enter an amount" required></label>
+            </div>
+            {% if not payable_loans | default([], true) %}<p class="page-muted">You have no loans available for repayment.</p>{% endif %}
+            <div class="page-form-actions"><button class="auth-button primary-button page-button" type="submit" {% if not payable_loans | default([], true) %}disabled{% endif %}>Submit payment</button></div>
+        </form>
+    </section>
+</details>
+{% endif %}
+<section class="dashboard-card">
+    <div class="dashboard-card-heading"><h2>{{ 'All Payments' if is_admin else 'My Payments' }}</h2></div>
+    <div class="dashboard-table-scroll"><table class="dashboard-table">
+        <caption class="visually-hidden">Payment history</caption>
+        <thead><tr><th scope="col">Payment ID</th><th scope="col">Loan</th>{% if is_admin %}<th scope="col">Borrower</th>{% endif %}<th scope="col">Amount</th><th scope="col">Type</th><th scope="col">Date</th></tr></thead>
+        <tbody>{% for payment in payments | default([], true) %}
+            <tr><td>#P{{ payment.id }}</td><td>#L{{ payment.loanId }}</td>{% if is_admin %}<td>{{ payment.borrower_name | default('—', true) }}</td>{% endif %}<td>{{ money(payment.amount) }}</td><td>{{ payment.transactionType }}</td><td>{{ payment.date }}</td></tr>
+        {% else %}<tr><td colspan="{{ 6 if is_admin else 5 }}" class="page-empty">No payments to display yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}
