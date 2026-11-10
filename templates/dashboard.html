@@ -1,61 +1,29 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard | Loan Management System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
-</head>
-<body class="dashboard-page">
-    {# Backend context: total_loans, active_loans, pending_loans, repaid_loans,
-       overdue_loans, total_borrowers, total_outstanding, recent_loans,
-       user_name and user_initials. recent_loans contains objects/dictionaries
-       with id, borrower_name, loanAmount, status and startDate. #}
-    {% set total_loans = total_loans | default(0, true) %}
-    {% set active_loans = active_loans | default(0, true) %}
-    {% set pending_loans = pending_loans | default(0, true) %}
-    {% set repaid_loans = repaid_loans | default(0, true) %}
-    {% set overdue_loans = overdue_loans | default(0, true) %}
-    {% set total_borrowers = total_borrowers | default(0, true) %}
-    {% set total_outstanding = total_outstanding | default(0, true) %}
-    {% set recent_loans = recent_loans | default([], true) %}
-    {% set user_name = user_name | default('User', true) %}
-    {% set user_initials = user_initials | default(user_name[0] | upper, true) %}
-    {% set status_total = active_loans + pending_loans + repaid_loans + overdue_loans %}
-    {% if status_total > 0 %}
-        {% set active_end = active_loans / status_total * 100 %}
-        {% set pending_end = (active_loans + pending_loans) / status_total * 100 %}
-        {% set repaid_end = (active_loans + pending_loans + repaid_loans) / status_total * 100 %}
-    {% endif %}
-    <div class="dashboard-layout">
-        <aside class="dashboard-sidebar">
-            <div class="brand dashboard-brand">
-                <img src="{{ url_for('static', filename='img/book-user.svg') }}" alt="" width="25" height="25">
-                <span>LMS</span>
-            </div>
-            <nav class="dashboard-nav" aria-label="Main navigation">
-<button aria-label="Dashboard" type="button" class="dashboard-nav-item is-active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg><span>Dashboard</span></button>
-<button aria-label="Loans" type="button" class="dashboard-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5V3h10v2M3 10h18M8 14h3"/></svg><span>Loans</span></button>
-<button aria-label="Borrowers" type="button" class="dashboard-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/></svg><span>Borrowers</span></button>
-<button aria-label="Payments" type="button" class="dashboard-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Payments</span></button>
-<button aria-label="Reports" type="button" class="dashboard-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/></svg><span>Reports</span></button>
-<button aria-label="Profile" type="button" class="dashboard-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profile</span></button>
-            </nav>
-            <button aria-label="Log out" class="dashboard-nav-item dashboard-logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span>Log out</span></button>
-        </aside>
-        <div class="dashboard-workspace">
-            <header class="dashboard-topbar">
-                <div class="dashboard-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><label class="visually-hidden" for="dashboard-search">Search loans and borrowers</label><input id="dashboard-search" type="search" placeholder="Search loans, borrowers..."></div>
-                <div class="dashboard-account">
-                    <button class="dashboard-icon-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5ZM10 21h4"/></svg></button>
-                    <button class="dashboard-user" type="button" aria-label="{{ user_name }} account"><span class="dashboard-avatar">{{ user_initials }}</span><span>{{ user_name }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
-                </div>
-            </header>
-            <main class="dashboard-content">
-                <div class="dashboard-heading">
-                    <div><h1>Dashboard</h1><p>Overview of your loan management system</p></div>
-                </div>
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block subtitle %}Overview of your loan management system{% endblock %}
+
+{% block content %}
+{# Backend context: total_loans, active_loans, pending_loans, repaid_loans,
+   overdue_loans, total_borrowers, total_outstanding, recent_loans,
+   user_name and user_initials. recent_loans contains objects/dictionaries
+   with id, borrower_name, loanAmount, status and startDate. #}
+{% set total_loans = total_loans | default(0, true) %}
+{% set active_loans = active_loans | default(0, true) %}
+{% set pending_loans = pending_loans | default(0, true) %}
+{% set repaid_loans = repaid_loans | default(0, true) %}
+{% set overdue_loans = overdue_loans | default(0, true) %}
+{% set total_borrowers = total_borrowers | default(0, true) %}
+{% set total_outstanding = total_outstanding | default(0, true) %}
+{% set recent_loans = recent_loans | default([], true) %}
+{% set status_total = active_loans + pending_loans + repaid_loans + overdue_loans %}
+{% if status_total > 0 %}
+    {% set active_end = active_loans / status_total * 100 %}
+    {% set pending_end = (active_loans + pending_loans) / status_total * 100 %}
+    {% set repaid_end = (active_loans + pending_loans + repaid_loans) / status_total * 100 %}
+{% endif %}
+
                 <section class="dashboard-stats" aria-label="System statistics">
 <article class="stat-card"><div><p>Total Loans</p><strong>{{ total_loans }}</strong><small>Across all borrowers</small></div><span class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/></svg></span></article>
 <article class="stat-card"><div><p>Active Loans</p><strong>{{ active_loans }}</strong><small>Currently being repaid</small></div><span class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5V3h10v2M3 10h18M8 14h3"/></svg></span></article>
@@ -109,8 +77,4 @@
                         <p class="chart-caption">{% if status_total > 0 %}Distribution across all loan records{% else %}No loan data available yet{% endif %}</p>
                     </section>
                 </div>
-            </main>
-        </div>
-    </div>
-</body>
-</html>
+{% endblock %}

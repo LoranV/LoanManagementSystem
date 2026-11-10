@@ -31,6 +31,15 @@ class CustomerDao:
         cursor.close()
         return Customer.db_transfer(customer)
 
+    def getCustomerById(self, id):
+        connection = ConnectionUtil.Connection.getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT * FROM customer WHERE id = %s", (id,))
+        print("Customer with email {} was found".format(id))
+        customer = cursor.fetchone()
+        cursor.close()
+        return Customer.db_transfer(customer)
+
     def getAllCustomers(self):
         connection = ConnectionUtil.Connection.getConnection()
         cursor = connection.cursor()

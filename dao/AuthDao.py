@@ -1,3 +1,5 @@
+from flask import session
+
 from dao.CustomerDao import CustomerDao
 
 class AuthDao:
@@ -8,6 +10,11 @@ class AuthDao:
         customerDao = CustomerDao()
         customer = customerDao.getCustomerByEmail(email)
         if customer is not None and customer.getPassword() == password:
+            session["user"] = {
+                "id": customer.id,
+                "name" : customer.name,
+                "is_admin": customer.isAdmin
+            }
             return True
         else:
             return False

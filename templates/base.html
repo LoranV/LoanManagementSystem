@@ -50,18 +50,63 @@
                 <span>LMS</span>
             </div>
             <nav class="dashboard-nav" aria-label="Main navigation">
-                {% set navigation = [('dashboard', '/dashboard', 'Dashboard'), ('loans', '/admin/loans' if is_admin else '/my-loans', 'All Loans' if is_admin else 'My Loans')] %}
-                {% if is_admin %}{% set navigation = navigation + [('borrowers', '/borrowers', 'Borrowers')] %}{% endif %}
-                {% set navigation = navigation + [('payments', '/payments', 'Payments' if is_admin else 'My Payments')] %}
-                {% if is_admin %}{% set navigation = navigation + [('reports', '/reports', 'Reports')] %}{% endif %}
-                {% set navigation = navigation + [('profile', '/profile', 'Profile')] %}
-                {% for key, href, label in navigation %}
-                <a class="dashboard-nav-item{% if active_page == key %} is-active{% endif %}" href="{{ href }}" aria-label="{{ label }}" {% if active_page == key %}aria-current="page"{% endif %}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h5"/></svg><span>{{ label }}</span>
+                <a class="dashboard-nav-item{% if active_page == 'dashboard' %} is-active{% endif %}" href="/dashboard" aria-label="Dashboard" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>
+                    </svg>
+                    <span>Dashboard</span>
                 </a>
-                {% endfor %}
+
+                {% if is_admin %}
+                <a class="dashboard-nav-item{% if active_page == 'loans' %} is-active{% endif %}" href="/admin/loans" aria-label="All Loans" {% if active_page == 'loans' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5V3h10v2M3 10h18M8 14h3"/>
+                    </svg>
+                    <span>All Loans</span>
+                </a>
+                {% else %}
+
+                <a class="dashboard-nav-item{% if active_page == 'loans' %} is-active{% endif %}" href="/my-loans" aria-label="My Loans" {% if active_page == 'loans' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 5V3h10v2M3 10h18M8 14h3"/>
+                    </svg>
+                    <span>My Loans</span>
+                </a>
+                {% endif %}
+
+                {% if is_admin %}
+                <a class="dashboard-nav-item{% if active_page == 'borrowers' %} is-active{% endif %}" href="/borrowers" aria-label="Borrowers" {% if active_page == 'borrowers' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/>
+                    </svg>
+                    <span>Borrowers</span>
+                </a>
+                {% endif %}
+
+                <a class="dashboard-nav-item{% if active_page == 'payments' %} is-active{% endif %}" href="/payments" aria-label="{{ 'Payments' if is_admin else 'My Payments' }}" {% if active_page == 'payments' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>
+                    </svg>
+                    <span>{{ 'Payments' if is_admin else 'My Payments' }}</span>
+                </a>
+
+                {% if is_admin %}
+                <a class="dashboard-nav-item{% if active_page == 'reports' %} is-active{% endif %}" href="/reports" aria-label="Reports" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/>
+                    </svg>
+                    <span>Reports</span>
+                </a>
+                {% endif %}
+
+                <a class="dashboard-nav-item{% if active_page == 'profile' %} is-active{% endif %}" href="/profile" aria-label="Profile" {% if active_page == 'profile' %}aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    </svg>
+                    <span>Profile</span>
+                </a>
             </nav>
-            <button aria-label="Log out" class="dashboard-nav-item dashboard-logout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span>Log out</span></button>
+            <a aria-label="Log out" class="dashboard-nav-item dashboard-logout" href="/logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span>Log out</span></a>
         </aside>
         <div class="dashboard-workspace">
             <header class="dashboard-topbar">

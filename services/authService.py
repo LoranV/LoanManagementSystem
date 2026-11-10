@@ -1,4 +1,4 @@
-from flask import render_template, app
+from flask import render_template, app, session, redirect, url_for
 
 from dao.CustomerDao import CustomerDao
 from dao.AuthDao import AuthDao
@@ -16,16 +16,11 @@ class authService:
             print("Email and password are required")
             raise ValueError("Email and password are required")
         if authDao.login(email, Customer.hash_Password(password)):
-            return render_template(
-                "dashboard.html",
-                total_loans=InfoService.getTotalLoans(),
-                active_loans=InfoService.getActiveLoans(),
-                pending_loans=InfoService.getPendingLoans(),
-                repaid_loans=InfoService.getRepaidLoans(),
-                overdue_loans=InfoService.getOverdueLoans(),
-                total_borrowers=InfoService.getTotalBorrowers(),
-                total_outstanding=InfoService.getTotalOutstanding()
-            )
+            user = session.get("user")
+            print(user)
+            print(user.get("name"))
+            print(user.get("is_admin"))
+            return redirect("/dashboard")
         else:
             print("Email or password is invalid")
             raise ValueError("Invalid email or password")
