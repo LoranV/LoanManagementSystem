@@ -2,13 +2,69 @@
 {% set active_page = 'dashboard' %}
 
 {% block title %}Dashboard{% endblock %}
-{% block subtitle %}Overview of your loan management system{% endblock %}
+{% block subtitle %}{% if is_admin %}Overview of your loan management system{% else %}Your loans, repayments and outstanding balance in one place{% endif %}{% endblock %}
+{% block heading_actions %}
+{% if not is_admin %}
+<div class="page-actions">
+    <a class="auth-button secondary-button page-button" href="/payments">Make a payment</a>
+    <a class="auth-button primary-button page-button" href="/my-loans">Apply for a loan</a>
+</div>
+{% endif %}
+{% endblock %}
 
 {% block content %}
+{% if not is_admin %}
+{% from "_components.html" import money, statistic, status_badge %}
+{# Same context names for both roles. Backend must filter Customer data by session user ID. #}
+{% set total_loans = total_loans | default(0, true) %}
+{% set active_loans = active_loans | default(0, true) %}
+{% set pending_loans = pending_loans | default(0, true) %}
+{% set repaid_loans = repaid_loans | default(0, true) %}
+{% set overdue_loans = overdue_loans | default(0, true) %}
+{% set total_outstanding = total_outstanding | default(0, true) %}
+{% set total_paid = total_paid | default(0, true) %}
+{% set status_total = active_loans + pending_loans + repaid_loans + overdue_loans %}
+{% if status_total > 0 %}
+    {% set active_end = active_loans / status_total * 100 %}
+    {% set pending_end = (active_loans + pending_loans) / status_total * 100 %}
+    {% set repaid_end = (active_loans + pending_loans + repaid_loans) / status_total * 100 %}
+{% endif %}
+
+<section class="dashboard-stats" aria-label="Your loan summary">
+    {{ statistic('My Loans', total_loans) }}
+    {{ statistic('Active Loans', active_loans) }}
+    {{ statistic('Outstanding Balance', money(total_outstanding)) }}
+    {{ statistic('Total Repaid', money(total_paid)) }}
+    {# total_paid currently sums original amounts of fully repaid customer loans. #}
+</section>
+<div class="dashboard-panels" style="grid-template-columns: minmax(0, 1fr);">
+                    <section class="dashboard-card loan-status" aria-labelledby="customer-loan-status-title">
+                        <div class="dashboard-card-heading"><h2 id="customer-loan-status-title">My Loan Status</h2></div>
+                        <div class="loan-status-content">
+                            <div class="loan-donut" role="img"
+                                 aria-label="{{ status_total }} loans: {{ active_loans }} active, {{ pending_loans }} pending, {{ repaid_loans }} repaid, {{ overdue_loans }} overdue"
+                                 {% if status_total > 0 %}
+                                 style="background: conic-gradient(#53bf98 0% {{ active_end }}%, #ffbe52 {{ active_end }}% {{ pending_end }}%, #559feb {{ pending_end }}% {{ repaid_end }}%, #fa777b {{ repaid_end }}% 100%);"
+                                 {% else %}
+                                 style="background: #e8eef5;"
+                                 {% endif %}>
+                                <div><strong>{{ status_total }}</strong><span>Total Loans</span></div>
+                            </div>
+                            <ul class="status-legend">
+                                <li><span class="legend-dot active"></span><span>Active</span><strong>{{ active_loans }}</strong></li>
+                                <li><span class="legend-dot pending"></span><span>Pending</span><strong>{{ pending_loans }}</strong></li>
+                                <li><span class="legend-dot repaid"></span><span>Repaid</span><strong>{{ repaid_loans }}</strong></li>
+                                <li><span class="legend-dot overdue"></span><span>Overdue</span><strong>{{ overdue_loans }}</strong></li>
+                            </ul>
+                        </div>
+                        <p class="chart-caption">{% if status_total > 0 %}Status of your loans{% else %}Your loan status will appear here{% endif %}</p>
+                    </section>
+
+</div>
+{% else %}
 {# Backend context: total_loans, active_loans, pending_loans, repaid_loans,
-   overdue_loans, total_borrowers, total_outstanding, recent_loans,
-   user_name and user_initials. recent_loans contains objects/dictionaries
-   with id, borrower_name, loanAmount, status and startDate. #}
+   overdue_loans, total_borrowers, total_outstanding,
+   user_name and user_initials. #}
 {% set total_loans = total_loans | default(0, true) %}
 {% set active_loans = active_loans | default(0, true) %}
 {% set pending_loans = pending_loans | default(0, true) %}
@@ -16,7 +72,6 @@
 {% set overdue_loans = overdue_loans | default(0, true) %}
 {% set total_borrowers = total_borrowers | default(0, true) %}
 {% set total_outstanding = total_outstanding | default(0, true) %}
-{% set recent_loans = recent_loans | default([], true) %}
 {% set status_total = active_loans + pending_loans + repaid_loans + overdue_loans %}
 {% if status_total > 0 %}
     {% set active_end = active_loans / status_total * 100 %}
@@ -30,31 +85,7 @@
 <article class="stat-card"><div><p>Total Borrowers</p><strong>{{ total_borrowers }}</strong><small>Registered customers</small></div><span class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5"/></svg></span></article>
 <article class="stat-card"><div><p>Total Outstanding</p><strong>£{{ "{:,.2f}".format(total_outstanding) }}</strong><small>Remaining loan balances</small></div><span class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 6v12"/></svg></span></article>
                 </section>
-                <div class="dashboard-panels">
-                    <section class="dashboard-card recent-loans" aria-labelledby="recent-loans-title">
-                        <div class="dashboard-card-heading"><h2 id="recent-loans-title">Recent Loans</h2><button class="text-button" type="button">View all</button></div>
-                        <div class="dashboard-table-scroll">
-                            <table class="dashboard-table">
-                                <caption class="visually-hidden">Recent loans</caption>
-                                <thead><tr><th scope="col">ID</th><th scope="col">Borrower</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Start Date</th></tr></thead>
-                                <tbody>
-                                    {% for loan in recent_loans %}
-                                    {% set status = loan.status | default('Unknown', true) %}
-                                    {% set status_class = status | lower %}
-                                    <tr>
-                                        <td>#L{{ loan.id }}</td>
-                                        <td>{{ loan.borrower_name | default('—', true) }}</td>
-                                        <td>£{{ "{:,.2f}".format(loan.loanAmount) }}</td>
-                                        <td><span class="status-badge{% if status_class in ['active', 'pending', 'repaid', 'overdue'] %} {{ status_class }}{% endif %}">{{ status }}</span></td>
-                                        <td>{{ loan.startDate | default('—', true) }}</td>
-                                    </tr>
-                                    {% else %}
-                                    <tr><td colspan="5" style="text-align: center; color: #7789a1; padding: 40px 12px;">No loans to display yet.</td></tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
+                <div class="dashboard-panels" style="grid-template-columns: minmax(0, 1fr);">
                     <section class="dashboard-card loan-status" aria-labelledby="loan-status-title">
                         <div class="dashboard-card-heading"><h2 id="loan-status-title">Loan Status</h2></div>
                         <div class="loan-status-content">
@@ -77,4 +108,5 @@
                         <p class="chart-caption">{% if status_total > 0 %}Distribution across all loan records{% else %}No loan data available yet{% endif %}</p>
                     </section>
                 </div>
+{% endif %}
 {% endblock %}

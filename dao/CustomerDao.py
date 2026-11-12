@@ -33,29 +33,35 @@ class CustomerDao:
 
     def getCustomerById(self, id):
         connection = ConnectionUtil.Connection.getConnection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM customer WHERE id = %s", (id,))
-        print("Customer with email {} was found".format(id))
+        print("Customer with id {} was found".format(id))
         customer = cursor.fetchone()
         cursor.close()
         return Customer.db_transfer(customer)
 
     def getAllCustomers(self):
         connection = ConnectionUtil.Connection.getConnection()
-        cursor = connection.cursor()
-        cursor.execute("SELECT * FROM customer")
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT c.id, c.name, c.email, "
+            "COUNT(l.id) AS loan_count, "
+            "COALESCE(SUM(l.balance), 0) AS outstanding "
+            "FROM customer AS c "
+            "LEFT JOIN loans AS l ON l.customerId = c.id "
+            "WHERE c.isAdmin = 0 "
+            "GROUP BY c.id, c.name, c.email"
+        )
         customers = cursor.fetchall()
-        customersTransfered = []
-        for customer in customers:
-            customersTransfered.append(Customer.db_transfer(customer))
-        return customersTransfered
+        cursor.close()
+        return customers
 
-    def updateCustomer(self, customer, key, value):
+    def updateCustomer(self, customerId, key, value):
         try:
             connection = ConnectionUtil.Connection.getConnection()
             cursor = connection.cursor()
-            cursor.execute("UPDATE customer SET %s = %s WHERE email = %s ", (key, value, customer.getEmail()))
-            print("Customer with email {} was updated".format(customer.getEmail()))
+            cursor.execute(f"UPDATE customer SET {key} = %s WHERE id = %s ", (value, customerId))
+            print("Customer with id {} was updated".format(customerId))
             connection.commit()
             cursor.close()
             return True

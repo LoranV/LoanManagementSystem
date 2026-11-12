@@ -11,9 +11,9 @@ class LoanDao:
         try:
             connection = ConnectionUtil.Connection.getConnection()
             cursor = connection.cursor()
-            cursor.execute("INSERT INTO loans (customerId, loanAmount, interest, perios, startDate, status) VALUES "
-                           "(%s, %s, %s, %s)", (loan.customerId, loan.loanAmount, loan.interest,
-                                                loan.perios, loan.startDate, loan.status))
+            cursor.execute("INSERT INTO loans (customerId, loanAmount, balance, interest, period, startDate, status) VALUES "
+                           "(%s, %s, %s, %s, %s, %s, %s)", (loan.customerId, loan.loanAmount, loan.balance,
+                                                        loan.interest, loan.period, loan.startDate, loan.status))
             print("Loan added successfully")
             connection.commit()
             cursor.close()
@@ -24,26 +24,49 @@ class LoanDao:
 
     def getLoanById(self, id):
         connection = ConnectionUtil.Connection.getConnection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM loans WHERE id = %s", (id,))
         print("Loan with id {} was found".format(id))
+        loan = cursor.fetchone()
         connection.commit()
         cursor.close()
-        return cursor.fetchone()
+        return loan
 
     def getAllLoans(self):
         connection = ConnectionUtil.Connection.getConnection()
-        cursor = connection.cursor()
-        cursor.execute("SELECT * FROM loans")
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT loans.*, customer.name AS borrower_name "
+            "FROM loans "
+            "LEFT JOIN customer ON customer.id = loans.customerId"
+        )
         loans = cursor.fetchall()
-        connection.commit()
+        cursor.close()
+        return loans
+
+    def getAllLoansById(self, id):
+        connection = ConnectionUtil.Connection.getConnection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM loans WHERE customerId = %s", (id,))
+        loans = cursor.fetchall()
+        cursor.close()
+        print(loans)
+        return loans
+
+    def getAllActiveLoansById(self, id):
+        connection = ConnectionUtil.Connection.getConnection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM loans WHERE customerId = %s AND status = 1", (id,))
+        loans = cursor.fetchall()
+        cursor.close()
+        print(loans)
         return loans
 
     def updateLoan(self, loan, key, value):
         try:
             connection = ConnectionUtil.Connection.getConnection()
             cursor = connection.cursor()
-            cursor.execute("UPDATE loans SET %s = %s WHERE id = %s ", (key, value, loan.id))
+            cursor.execute(f"UPDATE loans SET {key} = %s WHERE id = %s ", (value, loan.id))
             print("Loan with id {} was updated".format(loan.id))
             connection.commit()
             cursor.close()

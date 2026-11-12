@@ -7,12 +7,12 @@ class TransactionDao:
     def __init__(self):
         pass
 
-    def addLoan(self, transaction):
+    def addTransaction(self, transaction):
         try:
             connection = ConnectionUtil.Connection.getConnection()
             cursor = connection.cursor()
             cursor.execute("INSERT INTO transaction (customerId, loanId, amount, transactionType, date) VALUES "
-                           "(%s, %s, %s, %s)", (transaction.customerId, transaction.loanId,
+                           "(%s, %s, %s, %s, %s)", (transaction.customerId, transaction.loanId,
                                                 transaction.amount, transaction.transactionType, transaction.date))
             print("Transaction added successfully")
             connection.commit()
@@ -31,10 +31,22 @@ class TransactionDao:
         cursor.close()
         return cursor.fetchone()
 
-    def getAllTransaction(self):
+    def getAllTransactions(self):
         connection = ConnectionUtil.Connection.getConnection()
-        cursor = connection.cursor()
-        cursor.execute("SELECT * FROM transaction")
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT t.*, c.name AS borrower_name "
+            "FROM `transaction` AS t "
+            "LEFT JOIN customer AS c ON c.id = t.customerId"
+        )
+        transactions = cursor.fetchall()
+        cursor.close()
+        return transactions
+
+    def getAllTransactionById(self, id):
+        connection = ConnectionUtil.Connection.getConnection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM transaction WHERE customerId = %s", (id,))
         transactions = cursor.fetchall()
         connection.commit()
         return transactions

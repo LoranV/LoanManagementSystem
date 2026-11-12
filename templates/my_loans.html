@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_components.html" import money, status_badge, statistic, csrf_field with context %}
 {% set active_page = 'loans' %}
-{# loans: ONLY authenticated customer loans, filtered by backend. Optional balance must be calculated by backend. Period displayed in months; confirm database unit. Application ownership/status/interest must be set by backend. #}
+{# loans: ONLY authenticated customer loans, filtered by backend. Optional balance must be calculated by backend. Period displayed in months; confirm database unit. Application ownership/status must be set by backend; requested interest must be validated by backend. #}
 {% block title %}My Loans{% endblock %}
 {% block subtitle %}Track your loans and apply for a new loan.{% endblock %}
 {% block content %}
@@ -9,11 +9,12 @@
     <summary class="auth-button primary-button page-button">+ Apply for a loan</summary>
     <section class="dashboard-card" aria-labelledby="apply-title">
         <div class="dashboard-card-heading"><h2 id="apply-title">Apply for a loan</h2></div>
-        <p class="page-muted">Choose the amount and repayment period. Your application will be reviewed before approval.</p>
+        <p class="page-muted">Choose the amount, interest rate and repayment period. Your application will be reviewed before approval.</p>
         <form action="/loans/apply" method="POST" class="page-form">
             {{ csrf_field() }}
             <div class="page-grid">
                 <label class="page-field" for="loan-amount">Loan amount (£)<input id="loan-amount" name="loanAmount" type="number" min="0.01" step="0.01" placeholder="Enter an amount" required></label>
+                <label class="page-field" for="loan-interest">Interest rate (%)<input id="loan-interest" name="interest" type="number" min="0" step="0.01" placeholder="Enter interest rate" required></label>
                 <label class="page-field" for="loan-period">Repayment period (months)<input id="loan-period" name="period" type="number" min="1" step="1" placeholder="Enter number of months" required></label>
             </div>
             <p class="page-muted">Interest and repayment terms will be confirmed during review.</p>

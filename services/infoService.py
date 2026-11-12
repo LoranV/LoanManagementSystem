@@ -20,6 +20,22 @@ class infoService:
         cursor.close()
         return activeLoans
 
+    def getTotalLoansById(self, id):
+        connection = Connection().getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) from loans WHERE customerId = %s;", (id, ))
+        activeLoans = cursor.fetchone()[0]
+        cursor.close()
+        return activeLoans
+
+    def getActiveLoansById(self, id):
+        connection = Connection().getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) from loans WHERE status = '1' AND customerId = %s;", (id, ))
+        activeLoans = cursor.fetchone()[0]
+        cursor.close()
+        return activeLoans
+
     def getPendingLoans(self):
         connection = Connection().getConnection()
         cursor = connection.cursor()
@@ -44,6 +60,30 @@ class infoService:
         cursor.close()
         return overdueLoans
 
+    def getPendingLoansById(self, id):
+        connection = Connection.getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM loans WHERE status = '2' AND customerId = %s", (id,))
+        pendingLoans = cursor.fetchone()[0]
+        cursor.close()
+        return pendingLoans
+
+    def getRepaidLoansById(self, id):
+        connection = Connection.getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM loans WHERE status = '3' AND customerId = %s", (id,))
+        repaidLoans = cursor.fetchone()[0]
+        cursor.close()
+        return repaidLoans
+
+    def getOverdueLoansById(self, id):
+        connection = Connection.getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM loans WHERE status = '4' AND customerId = %s", (id,))
+        overdueLoans = cursor.fetchone()[0]
+        cursor.close()
+        return overdueLoans
+
     def getTotalBorrowers(self):
         connection = Connection().getConnection()
         cursor = connection.cursor()
@@ -55,8 +95,23 @@ class infoService:
     def getTotalOutstanding(self):
         connection = Connection().getConnection()
         cursor = connection.cursor()
-        cursor.execute("SELECT SUM(loanAmount) from loans WHERE status = '1';")
+        cursor.execute("SELECT SUM(balance) from loans WHERE status = '1';")
         totalOutstanding = cursor.fetchone()[0]
         cursor.close()
         return totalOutstanding
 
+    def getTotalOutstandingById(self, id):
+        connection = Connection().getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT SUM(balance) from loans WHERE status = '1' AND customerId = %s;", (id, ))
+        totalOutstanding = cursor.fetchone()[0]
+        cursor.close()
+        return totalOutstanding
+
+    def getTotalRepaid(self, id):
+        connection = Connection().getConnection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT SUM(loanAmount) from loans WHERE status = '3' and customerId = %s;", (id, ))
+        totalRepaid = cursor.fetchone()[0]
+        cursor.close()
+        return totalRepaid

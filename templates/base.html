@@ -90,14 +90,6 @@
                     <span>{{ 'Payments' if is_admin else 'My Payments' }}</span>
                 </a>
 
-                {% if is_admin %}
-                <a class="dashboard-nav-item{% if active_page == 'reports' %} is-active{% endif %}" href="/reports" aria-label="Reports" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/>
-                    </svg>
-                    <span>Reports</span>
-                </a>
-                {% endif %}
 
                 <a class="dashboard-nav-item{% if active_page == 'profile' %} is-active{% endif %}" href="/profile" aria-label="Profile" {% if active_page == 'profile' %}aria-current="page"{% endif %}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

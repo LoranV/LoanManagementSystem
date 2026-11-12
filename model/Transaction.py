@@ -1,6 +1,7 @@
 class Transaction():
-    def __init__(self, loanId, amount, transactionType, date):
+    def __init__(self, loanId, customerId, amount, transactionType, date):
         self.id = None
+        self.customerId = customerId
         self.loanId = loanId
         self.amount = amount
         self.transactionType = transactionType

@@ -6,11 +6,25 @@
 {% block subtitle %}Review payment history and loan repayments.{% endblock %}
 {% block content %}
 {% if not is_admin %}
+<style>
+    .payment-actions { position: relative; }
+    .payment-actions > .page-details > summary { margin-left: 0; margin-right: 280px; }
+    .payment-actions > .closure-details > summary {
+        position: absolute; top: 0; right: 0; margin: 0;
+        color: #276cba; background: #eaf3ff; border: 1px solid #cbdff7;
+    }
+    .payment-actions > .closure-details > summary:hover { background: #dcecff; }
+    @media (max-width: 700px) {
+        .payment-actions > .page-details > summary { margin-right: 0; }
+        .payment-actions > .closure-details > summary { position: static; margin-bottom: 24px; }
+    }
+</style>
+<div class="payment-actions">
 <details class="page-details">
     <summary class="auth-button primary-button page-button">+ Make a payment</summary>
     <section class="dashboard-card">
         <div class="dashboard-card-heading"><h2>Make a payment</h2></div>
-        <form action="/payments" method="POST" class="page-form">
+        <form action="/payments/make" method="POST" class="page-form">
             {{ csrf_field() }}
             <div class="page-grid">
                 <label class="page-field" for="payment-loan">Loan
@@ -20,12 +34,53 @@
                     </select>
                 </label>
                 <label class="page-field" for="payment-amount">Payment amount (£)<input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="Enter an amount" required></label>
+                <label class="page-field" for="payment-method">Payment method
+                    <select id="payment-method" name="paymentMethod" required>
+                        <option value="">Select payment method</option>
+                        <option value="card">Card</option>
+                        <option value="cash">Cash</option>
+                    </select>
+                </label>
             </div>
             {% if not payable_loans | default([], true) %}<p class="page-muted">You have no loans available for repayment.</p>{% endif %}
             <div class="page-form-actions"><button class="auth-button primary-button page-button" type="submit" {% if not payable_loans | default([], true) %}disabled{% endif %}>Submit payment</button></div>
         </form>
     </section>
 </details>
+<details class="page-details closure-details" id="full-loan-closure">
+    <summary class="auth-button page-button">✓ Perform full loan closure</summary>
+    <section class="dashboard-card" aria-labelledby="closure-title">
+        <div class="dashboard-card-heading"><h2 id="closure-title">Full loan closure</h2></div>
+        <p class="page-muted">Repay the full outstanding balance of your selected loan.</p>
+        {# Proposed endpoint: implement ownership checks and fetch the current balance on the server. #}
+        <form action="/payments/close" method="POST" class="page-form" id="closure-form">
+            {{ csrf_field() }}
+            <div class="page-grid">
+                <label class="page-field" for="closure-loan">Loan
+                    <select id="closure-loan" name="loanId" required>
+                        <option value="">Select your loan</option>
+                        {% for loan in payable_loans | default([], true) %}
+                        {% if loan.balance is defined and loan.balance is not none and loan.balance > 0 %}
+                        <option value="{{ loan.id }}">#L{{ loan.id }} — {{ money(loan.balance) }} outstanding</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="page-field" for="closure-method">Payment method
+                    <select id="closure-method" name="paymentMethod" required>
+                        <option value="">Select payment method</option>
+                        <option value="card">Card</option>
+                        <option value="cash">Cash</option>
+                    </select>
+                </label>
+            </div>
+            <p class="page-muted">The full repayment amount is shown next to each loan in the list above and cannot be edited.</p>
+            <div class="page-form-actions"><button id="closure-submit" class="auth-button primary-button page-button" type="submit" {% if not payable_loans | default([], true) %}disabled{% endif %}>Confirm full repayment</button></div>
+        </form>
+    </section>
+</details>
+</div>
+
 {% endif %}
 <section class="dashboard-card">
     <div class="dashboard-card-heading"><h2>{{ 'All Payments' if is_admin else 'My Payments' }}</h2></div>
