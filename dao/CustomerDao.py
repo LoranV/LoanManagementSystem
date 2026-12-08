@@ -14,7 +14,7 @@ class CustomerDao:
             cursor = connection.cursor()
             cursor.execute("INSERT INTO customer (name, email, password, isAdmin) VALUES "
                            "(%s, %s, %s, %s)", (customer.getName(), customer.getEmail(), customer.getPassword(), customer.isAdmin))
-            print("Loan added successfully")
+            print("Customer added successfully")
             connection.commit()
             cursor.close()
             return True

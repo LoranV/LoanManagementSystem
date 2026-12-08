@@ -21,6 +21,6 @@ class LoanService:
                     )
         loanDao = LoanDao()
         try:
-            loanDao.addLoan(loan)
+            return loanDao.addLoan(loan)
         except:
             raise ValueError("Unable to add loan")

@@ -12,7 +12,7 @@
         <caption class="visually-hidden">Customer accounts</caption>
         <thead><tr><th scope="col">Customer ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Loans</th><th scope="col">Outstanding</th></tr></thead>
         <tbody>{% for borrower in borrowers | default([], true) %}
-            <tr><td>#C{{ borrower.id }}</td><td>{{ borrower.name }}</td><td>{{ borrower.email }}</td><td>{{ borrower.loan_count | default(0, true) }}</td><td>{% if borrower.outstanding is defined and borrower.outstanding is not none %}{{ money(borrower.outstanding) }}{% else %}—{% endif %}</td></tr>
+            <tr><td>#C{{ borrower.id }}</td><td>{{ borrower.name }}</td><td>{{ borrower.email }}</td><td>{{ borrower.loan_count | default(0, true) }}</td><td>{% if borrower.outstanding is defined and borrower.outstanding is not none %}{{ money(borrower.outstanding) }}{% else %}—{% endif %}</td><td></td></tr>
         {% else %}<tr><td colspan="5" class="page-empty">No borrowers to display yet.</td></tr>{% endfor %}</tbody>
     </table></div>
 </section>

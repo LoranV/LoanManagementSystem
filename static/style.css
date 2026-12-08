@@ -342,3 +342,10 @@ body {
         padding: 48px 24px;
     }
 }
+
+.message-success {
+    padding: 12px 14px;
+    border-radius: 6px;
+    background-color: #e2f5e9;
+    color: #237a48;
+}

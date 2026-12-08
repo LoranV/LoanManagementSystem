@@ -1,5 +1,6 @@
 import os
 
+import flask
 from flask import Flask, render_template, request, session, redirect
 
 from dao.CustomerDao import CustomerDao
@@ -79,16 +80,15 @@ def loans():
                                user_name=user.get('name'),
                                user_initials="".join(word[0] for word in user.get("user_name").__str__().split()).upper(),
                                loans = loans)
+    if request.method == "POST":
+        amount = request.form.get("loanAmount")
+        period = request.form.get("period")
+        interest = request.form.get("interest")
+        loanService = LoanService()
+        if loanService.applyLoan(amount, period, interest):
+            flask.flash("Loan applied", "success")
+        return redirect("/my-loans")
     return render_template("my_loans.html", loans = loans)
-
-@app.route("/loans/apply", methods=["POST"])
-def apply_for_loan():
-    amount = request.form.get("loanAmount")
-    period = request.form.get("period")
-    interest = request.form.get("interest")
-    loanService = LoanService()
-    loanService.applyLoan(amount, period, interest)
-    return redirect("/my-loans")
 
 @app.route("/admin/loans", methods=["GET", "POST"])
 def admin_loans():

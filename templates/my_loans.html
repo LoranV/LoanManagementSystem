@@ -4,13 +4,16 @@
 {# loans: ONLY authenticated customer loans, filtered by backend. Optional balance must be calculated by backend. Period displayed in months; confirm database unit. Application ownership/status must be set by backend; requested interest must be validated by backend. #}
 {% block title %}My Loans{% endblock %}
 {% block subtitle %}Track your loans and apply for a new loan.{% endblock %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="message-{{ category }}" role="status">{{ message }}</p>
+{% endfor %}
 {% block content %}
 <details class="page-details">
     <summary class="auth-button primary-button page-button">+ Apply for a loan</summary>
     <section class="dashboard-card" aria-labelledby="apply-title">
         <div class="dashboard-card-heading"><h2 id="apply-title">Apply for a loan</h2></div>
         <p class="page-muted">Choose the amount, interest rate and repayment period. Your application will be reviewed before approval.</p>
-        <form action="/loans/apply" method="POST" class="page-form">
+        <form action="/my-loans" method="POST" class="page-form">
             {{ csrf_field() }}
             <div class="page-grid">
                 <label class="page-field" for="loan-amount">Loan amount (£)<input id="loan-amount" name="loanAmount" type="number" min="0.01" step="0.01" placeholder="Enter an amount" required></label>
